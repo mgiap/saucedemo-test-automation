@@ -1,14 +1,8 @@
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
-
-import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,24 +11,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Login tests for https://www.saucedemo.com
  * Test accounts are listed on the login page; the password is the same for all of them.
  */
-class LoginTest {
+class LoginTest extends BaseTest {
 
     private static final String PASSWORD = "secret_sauce";
     private static final By ERROR_MESSAGE = By.cssSelector("[data-test='error']");
 
-    WebDriver driver;
-    WebDriverWait wait;
-
     @BeforeEach
-    void setUp() {
-        driver = new ChromeDriver();
-        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+    void openLoginPage() {
         driver.get("https://www.saucedemo.com");   // every test starts on the login page
-    }
-
-    @AfterEach
-    void tearDown() {
-        driver.quit();
     }
 
     private void login(String user, String pass) {
@@ -94,7 +78,7 @@ class LoginTest {
     }
 
     /*
-     * TC-04 Empty username (optional extra)
+     * TC-04 Empty username
      * Given: the login page
      * When:  the user leaves the username empty and logs in
      * Then:  an error says that the username is required
