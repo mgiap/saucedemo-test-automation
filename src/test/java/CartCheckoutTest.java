@@ -24,7 +24,7 @@ class CartCheckoutTest extends BaseTest {
     }
 
     /*
-     * TC-05 Add to cart
+     * TC-03 Add to cart
      * Given: a logged-in user on the product page
      * When:  the user adds the Sauce Labs Backpack to the cart
      * Then:  the cart badge shows 1, and the cart contains the Backpack
@@ -39,7 +39,7 @@ class CartCheckoutTest extends BaseTest {
     }
 
     /*
-     * TC-06 Checkout
+     * TC-04 Checkout
      * Given: a logged-in user with one product in the cart
      * When:  the user enters name and postal code and finishes the order
      * Then:  a "Thank you for your order" message is shown
@@ -59,7 +59,7 @@ class CartCheckoutTest extends BaseTest {
     }
 
     /*
-     * TC-07 Checkout with missing data
+     * TC-05 Checkout with missing data
      * Given: a logged-in user with one product in the cart
      * When:  the user leaves the postal code empty and clicks Continue
      * Then:  an error says that the postal code is required,

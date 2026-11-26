@@ -1,8 +1,13 @@
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,47 +52,35 @@ class LoginTest extends BaseTest {
     }
 
     /*
-     * TC-02 Wrong password
-     * Given: an active user
-     * When:  the user logs in with a wrong password
-     * Then:  an error says that username and password do not match,
-     *        and the user stays on the login page
-     */
-    @Test
-    @DisplayName("TC-02: wrong password shows an error and blocks the login")
-    void wrongPassword() {
-        login("standard_user", "wrong_password");
-
-        assertTrue(errorText().contains("do not match"));
-        assertFalse(driver.getCurrentUrl().contains("inventory"));
-    }
-
-    /*
-     * TC-03 Locked-out user
-     * Given: a user account that is locked out
-     * When:  the user logs in with the CORRECT password
-     * Then:  the login is refused with a "locked out" error
-     */
-    @Test
-    @DisplayName("TC-03: locked-out user cannot log in, even with the correct password")
-    void lockedOutUser() {
-        login("locked_out_user", PASSWORD);
-
-        assertTrue(errorText().contains("locked out"));
-        assertFalse(driver.getCurrentUrl().contains("inventory"));
-    }
-
-    /*
-     * TC-04 Empty username
+     * TC-02 Invalid login (negative cases)
      * Given: the login page
-     * When:  the user leaves the username empty and logs in
-     * Then:  an error says that the username is required
+     * When:  the user submits invalid credentials
+     * Then:  the matching error is shown and the user stays on the login page
      */
-    @Test
-    @DisplayName("TC-04: empty username shows 'Username is required'")
-    void emptyUsername() {
-        login("", PASSWORD);
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("invalidLogins")
+    @DisplayName("TC-02: invalid credentials show an error and block the login")
+    void invalidLogin(String scenario, String user, String pass, String expectedError) {
+        login(user, pass);
 
-        assertTrue(errorText().contains("Username is required"));
+        assertTrue(errorText().contains(expectedError),
+                "Expected error containing: " + expectedError);
+        assertFalse(driver.getCurrentUrl().contains("inventory"),
+                "User must not reach the inventory page");
+    }
+
+    private static Stream<Arguments> invalidLogins() {
+        String noMatch = "do not match";
+        return Stream.of(
+                Arguments.of("wrong password",              "standard_user",  "wrong_password", noMatch),
+                Arguments.of("unknown username",            "no_such_user",   PASSWORD,         noMatch),
+                Arguments.of("username with wrong case",    "Standard_User",  PASSWORD,         noMatch),
+                Arguments.of("password with wrong case",    "standard_user",  "SECRET_SAUCE",   noMatch),
+                Arguments.of("username with leading space", " standard_user", PASSWORD,         noMatch),
+                Arguments.of("locked-out user",             "locked_out_user", PASSWORD,        "locked out"),
+                Arguments.of("empty username",              "",               PASSWORD,         "Username is required"),
+                Arguments.of("empty password",              "standard_user",  "",               "Password is required"),
+                Arguments.of("both fields empty",           "",               "",               "Username is required")
+        );
     }
 }
