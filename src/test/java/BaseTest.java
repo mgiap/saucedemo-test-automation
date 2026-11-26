@@ -24,6 +24,11 @@ abstract class BaseTest {
         options.setExperimentalOption("prefs", prefs);
         options.addArguments("--incognito");
 
+        if (System.getenv("CI") != null) {
+            options.addArguments("--headless=new", "--no-sandbox",
+                    "--disable-dev-shm-usage", "--window-size=1920,1080");
+        }
+
         driver = new ChromeDriver(options);
         wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
